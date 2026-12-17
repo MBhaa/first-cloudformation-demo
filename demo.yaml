@@ -34,3 +34,9 @@ Resources:
     Properties:
       SubnetId: !Ref PublicSubnet1
       RouteTableId: !Ref PublicRouteTable
+  WebServerIGW:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+    Tags:
+        - Key: Name
+          Value: CF-IGW
