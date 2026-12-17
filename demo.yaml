@@ -11,3 +11,13 @@ Resources:
       Tags:
         - Key: Name
           Value: CF-VPC
+  PublicSubnet1:
+Type: AWS::EC2::Subnet
+Properties:
+VpcId: !Ref WebServerVPC
+CidrBlock: 192.168.0.0/24
+AvailabilityZone: !Select [0, !GetAZs ""]
+MapPublicIpOnLaunch: true
+Tags:
+- Key: Name
+Value: CF-Pub1-Subnet
