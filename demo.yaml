@@ -1,5 +1,9 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: "My first CloudFormation demo"
+Parameters:
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
 
 Resources:
   WebServerVPC:
@@ -65,3 +69,41 @@ Resources:
       Tags:
         - Key: Name
           Value: CF-Web-SG
+  WebServerInstance:
+    Type: AWS::EC2::Instance
+    DependsOn: PublicInternetRoute
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: t3.micro
+      SubnetId: !Ref PublicSubnet1
+      SecurityGroupIds:
+        - !Ref WebServerSG
+      Tags:
+        - Key: Name
+          Value: CF-WebServer
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          dnf update -y
+          dnf install -y httpd php php-fpm php-mysqlnd php-gd php-mbstring php-xml
+          dnf install -y mariadb105-server
+          systemctl enable --now mariadb php-fpm httpd
+          DBPASS=$(openssl rand -hex 12)
+          mysql -e "CREATE DATABASE wordpress;"
+          mysql -e "CREATE USER 'wpuser'@'localhost' IDENTIFIED BY '$DBPASS';"
+          mysql -e "GRANT ALL PRIVILEGES ON wordpress.* TO 'wpuser'@'localhost';"
+          cd /tmp
+          curl -sSO https://wordpress.org/latest.tar.gz
+          tar -xzf latest.tar.gz
+          cp -r wordpress/* /var/www/html/
+          cd /var/www/html
+          cp wp-config-sample.php wp-config.php
+          sed -i "s/database_name_here/wordpress/" wp-config.php
+          sed -i "s/username_here/wpuser/" wp-config.php
+          sed -i "s/password_here/$DBPASS/" wp-config.php
+          chown -R apache:apache /var/www/html
+          systemctl restart php-fpm httpd
+
+  Outputs:
+    WebsiteURL:
+      Value: !Sub "http://${WebServerInstance.PublicDnsName}"
