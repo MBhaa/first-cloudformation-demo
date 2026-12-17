@@ -21,3 +21,16 @@ Resources:
       Tags:
         - Key: Name
           Value: CF-Pub1-Subnet
+          
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref WebServerVPC
+      Tags:
+        - Key: Name
+          Value: CF-Public-RT
+  PublicSubnet1RouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnet1
+      RouteTableId: !Ref PublicRouteTable
