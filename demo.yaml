@@ -37,6 +37,11 @@ Resources:
   WebServerIGW:
     Type: AWS::EC2::InternetGateway
     Properties:
-    Tags:
+      Tags:
         - Key: Name
           Value: CF-IGW
+  AttachGateway:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref WebServerVPC
+      InternetGatewayId: !Ref WebServerIGW
